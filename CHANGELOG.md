@@ -1,3 +1,9 @@
+## 0.1.15 (2026-11-28)
+
+### 🐛 Bug Fixes
+
+- **oh-save-me:** use visible budget values as accessible name and move description to tooltip (d1299c5)
+
 ## 0.1.14 (2026-11-18)
 
 ### 🐛 Bug Fixes
