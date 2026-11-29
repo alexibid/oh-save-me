@@ -1,3 +1,9 @@
+## 0.1.16 (2026-11-29)
+
+### 🐛 Bug Fixes
+
+- **oh-save-me:** give empty stories real inputs and allow storybook tsconfig emit (b680b9d)
+
 ## 0.1.15 (2026-11-28)
 
 ### 🐛 Bug Fixes
