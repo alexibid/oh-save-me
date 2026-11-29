@@ -1,6 +1,7 @@
 {
   "extends": "../tsconfig.app.json",
   "compilerOptions": {
+    "noEmit": false,
     "types": ["node"],
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
