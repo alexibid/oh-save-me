@@ -71,7 +71,7 @@ describe('DbImportPreviewDialogComponent', () => {
     setup({ ...previewWithTransactions, transactionsToImport: [] });
 
     expect(fixture.debugElement.query(By.directive(TransactionsTableComponent))).toBeFalsy();
-    expect(fixture.nativeElement.textContent.toLowerCase()).toContain('nenhum');
+    expect(fixture.nativeElement.textContent.toLowerCase()).toMatch(/no new movements|nenhum/);
   });
 
   it('persists the preview and closes with true on confirm', async () => {

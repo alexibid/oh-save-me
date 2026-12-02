@@ -105,13 +105,13 @@ describe('Header', () => {
 
     const btn = fixture.nativeElement.querySelector('.o-header__confirm-recurring');
     expect(btn).toBeTruthy();
-    expect(btn.textContent).toContain('Desmarcar recorrentes');
+    expect(btn.textContent).toMatch(/Unmark recurring|Desmarcar recorrentes/);
 
     mockStore.transactions.set([
       { id: 't1', description: 'Netflix', amount: -10, isRecurring: true } as unknown as Transaction
     ]);
     fixture.detectChanges();
 
-    expect(btn.textContent).toContain('Confirmar recorrentes');
+    expect(btn.textContent).toMatch(/Confirm recurring|Confirmar recorrentes/);
   });
 });

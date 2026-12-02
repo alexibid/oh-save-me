@@ -1,19 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { CsvParserService } from './csv-parser.service';
 import { CategoryMlService } from '@application/services/category-ml.service';
 import { createMockCategoryMlService } from '@/mocks/services.mock';
 import { CategoryType } from '@domain/models/category';
 
-const statementsDir = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../../mocks/statements',
-);
+const statementFixtures = (
+  import.meta as unknown as {
+    glob: (pattern: string, opts: { query: string; eager: boolean; import: string }) => Record<string, string>;
+  }
+).glob('../../mocks/statements/*.csv', { query: '?raw', eager: true, import: 'default' });
 
 const statementFixture = (name: string) =>
-  fs.readFileSync(path.join(statementsDir, name), 'utf-8');
+  statementFixtures[`../../mocks/statements/${name}`];
 
 describe('CsvParserService', () => {
   let service: CsvParserService;
