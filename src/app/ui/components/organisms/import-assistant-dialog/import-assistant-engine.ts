@@ -1,7 +1,5 @@
 import { DetectableField, DetectedMapping, FieldDetection } from '@domain/models/column-mapping';
 import { ColumnMapping } from '@application/csv-parser.service';
-import { Transaction } from '@domain/models/transaction';
-import { computeChronologicalBalances } from '@domain/shared/balance-chain-order.utils';
 import { ColumnRole } from '@domain/models/column-role';
 
 export const CONFIDENCE_THRESHOLD = 0.6;
@@ -81,15 +79,4 @@ export function buildColumnMappingObject(mappingArr: readonly ColumnRole[]): Col
   };
 }
 
-export function calculateAnchoredBalances(
-  existingForAccount: readonly Transaction[],
-  uniqueTxs: readonly Transaction[],
-  anchorBalance: number
-): { recalculated: readonly Transaction[]; openingBalance: number } {
-  const combined = [...existingForAccount, ...uniqueTxs];
-  const totalAmount = combined.reduce((sum, t) => sum + t.amount, 0);
-  const openingBalance = Math.round((anchorBalance - totalAmount) * 100) / 100;
-  const recalculated = computeChronologicalBalances(combined, openingBalance);
-
-  return { recalculated, openingBalance };
-}
+export { calculateAnchoredBalances } from '@domain/shared/anchored-balance.utils';

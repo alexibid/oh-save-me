@@ -50,3 +50,22 @@ export const MOCK_ACCOUNTS: readonly Account[] = [
   MOCK_ACCOUNT_MEAL,
   MOCK_ACCOUNT_CUSTOM
 ];
+
+export const MOCK_ACCOUNT_FILE_IMPORT_CUSTOM: CustomAccount = {
+  id: 'acc_custom_1',
+  kind: 'custom',
+  name: 'EV Charging',
+  purpose: 'EV Charging',
+  updatedAt: 0
+};
+
+export const MOCK_ACCOUNT_FILE_IMPORT_BANK: FinancialAccount = {
+  id: 'acc_1',
+  kind: 'financial',
+  name: 'Checking',
+  type: 'bank_account',
+  scope: 'individual',
+  includeInConsolidatedBalance: true,
+  unit: 'EUR',
+  updatedAt: 0
+};

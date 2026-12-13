@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, Output, OnChanges, OnDestroy, SimpleChanges, inject, ViewChild, TemplateRef, signal, computed } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import * as XLSX from 'xlsx';
 import { Dialog, DialogRef, DialogModule } from '@angular/cdk/dialog';
 import { Account, AccountType, AccountScope } from '@domain/models/account';
 import { CustomAccountPreset } from '@domain/models/custom-account-preset';
@@ -10,19 +9,17 @@ import { CreateFinancialAccountUseCase } from '@application/use-cases/create-fin
 import { CreateCustomAccountUseCase } from '@application/use-cases/create-custom-account.use-case';
 import { ImportCustomRecordsUseCase } from '@application/use-cases/import-custom-records.use-case';
 import { CsvParserService } from '@application/csv-parser.service';
+import { readNamedExcelRows } from '@application/excel-rows.reader';
+import { FileUnreadableError } from '@domain/shared/file-unreadable.error';
 import { AppTranslatePipe, I18nService } from '@ui/shared/i18n-shared';
 import { ColumnMapperDialogComponent } from '@ui/components/organisms/column-mapper-dialog/column-mapper-dialog';
+import { PresetCategoryGroup, groupPresetsByCategory } from './preset-category-grouping';
 import { ShareAccessManagerComponent } from '@ui/components/organisms/share-access-manager/share-access-manager';
 import { ColumnRole } from '@domain/models/column-role';
-import { BottomSheetDialogComponent, SegmentOption, SegmentedControlComponent } from 'ibid-ui';
+import { BottomSheetDialogComponent, ButtonComponent, CheckboxComponent, ChipComponent, FileInputComponent, SegmentOption, SegmentedControlComponent, SelectComponent, SelectOption, TextInputComponent } from 'ibid-ui';
 
 type AccountKind = 'financial' | 'custom';
 type WizardStep = 'kind' | 'details' | 'upload' | 'mapping';
-
-interface PresetCategoryGroup {
-  readonly category: string;
-  readonly presets: readonly CustomAccountPreset[];
-}
 
 @Component({
   selector: 'ohsaveme-account-create-dialog',
@@ -32,6 +29,12 @@ interface PresetCategoryGroup {
     DialogModule,
     BottomSheetDialogComponent,
     SegmentedControlComponent,
+    ButtonComponent,
+    CheckboxComponent,
+    ChipComponent,
+    FileInputComponent,
+    SelectComponent,
+    TextInputComponent,
     ColumnMapperDialogComponent,
     ShareAccessManagerComponent,
     AppTranslatePipe
@@ -70,10 +73,13 @@ export class AccountCreateDialog implements OnChanges, OnDestroy {
   protected purposeText = '';
   protected readonly selectedPresetId = signal<string | undefined>(undefined);
   protected readonly customAccountPresets: readonly CustomAccountPreset[] = CUSTOM_ACCOUNT_PRESETS;
-  protected presetSearch = '';
+  private readonly presetSearchSignal = signal<string>('');
+  protected get presetSearch(): string { return this.presetSearchSignal(); }
+  protected set presetSearch(value: string) { this.presetSearchSignal.set(value); }
 
   protected readonly loadedFileName = signal<string>('');
   protected readonly isAnalyzingFile = signal<boolean>(false);
+  protected readonly fileReadFailed = signal<boolean>(false);
   protected readonly rawFileRows = signal<string[][]>([]);
   protected readonly columnMappings = signal<ColumnRole[]>([]);
   protected readonly measureUnits = signal<Record<number, string>>({});
@@ -86,6 +92,13 @@ export class AccountCreateDialog implements OnChanges, OnDestroy {
   protected readonly scopeOptions = computed<SegmentOption[]>(() => [
     { value: 'individual', label: this.i18n.translate('accountCreateScopeIndividual') },
     { value: 'joint', label: this.i18n.translate('accountCreateScopeJoint') }
+  ]);
+
+  protected readonly accountTypeOptions = computed<SelectOption<AccountType>[]>(() => [
+    { value: 'bank_account', label: this.i18n.translate('accountTypeBankAccount') },
+    { value: 'credit_card', label: this.i18n.translate('accountTypeCreditCard') },
+    { value: 'meal_card', label: this.i18n.translate('accountTypeMealCard') },
+    { value: 'investment', label: this.i18n.translate('accountTypeInvestment') }
   ]);
 
   protected isConfirmDisabled(): boolean {
@@ -109,11 +122,6 @@ export class AccountCreateDialog implements OnChanges, OnDestroy {
     this.closeDialog();
   }
 
-  protected onConsolidatedBalanceToggle(event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
-    this.includeInConsolidatedBalance.set(checked);
-  }
-
   private resetState(): void {
 
     this.step.set('kind');
@@ -127,6 +135,7 @@ export class AccountCreateDialog implements OnChanges, OnDestroy {
     this.presetSearch = '';
     this.loadedFileName.set('');
     this.isAnalyzingFile.set(false);
+    this.fileReadFailed.set(false);
     this.rawFileRows.set([]);
     this.columnMappings.set([]);
     this.measureUnits.set({});
@@ -163,25 +172,9 @@ export class AccountCreateDialog implements OnChanges, OnDestroy {
     this.scope.set(value === 'joint' ? 'joint' : 'individual');
   }
 
-  protected onAccountTypeChange(event: Event): void {
-    this.accountType.set((event.target as HTMLSelectElement).value as AccountType);
-  }
-
-  protected groupedPresets(): readonly PresetCategoryGroup[] {
-    const query = this.presetSearch.trim().toLowerCase();
-    const matching = query
-      ? this.customAccountPresets.filter(preset =>
-          preset.label.toLowerCase().includes(query) || preset.category.toLowerCase().includes(query))
-      : this.customAccountPresets;
-
-    const byCategory = new Map<string, CustomAccountPreset[]>();
-    for (const preset of matching) {
-      const group = byCategory.get(preset.category) ?? [];
-      group.push(preset);
-      byCategory.set(preset.category, group);
-    }
-    return Array.from(byCategory.entries()).map(([category, presets]) => ({ category, presets }));
-  }
+  protected readonly groupedPresets = computed<readonly PresetCategoryGroup[]>(() =>
+    groupPresetsByCategory(this.customAccountPresets, this.presetSearchSignal())
+  );
 
   protected selectPreset(preset: CustomAccountPreset): void {
     this.selectedPresetId.set(preset.id);
@@ -210,35 +203,40 @@ export class AccountCreateDialog implements OnChanges, OnDestroy {
     }
   }
 
-  protected onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (!input.files || input.files.length === 0) return;
-    const file = input.files[0];
+  protected onFileSelected(file: File): void {
+    this.fileReadFailed.set(false);
     this.loadedFileName.set(file.name);
     this.isAnalyzingFile.set(true);
 
-    const nameLower = file.name.toLowerCase();
     const reader = new FileReader();
+    reader.onload = () => this.handleLoadedFile(file.name, reader.result);
+    reader.onerror = () => this.rejectUnreadableFile();
+    reader.readAsArrayBuffer(file);
+  }
 
-    if (nameLower.endsWith('.xlsx') || nameLower.endsWith('.xls')) {
-      reader.onload = () => {
-        const buffer = reader.result as ArrayBuffer;
-        const workbook = XLSX.read(buffer, { type: 'array' });
-        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json<unknown[]>(worksheet, { header: 1 })
-          .map(row => (row as unknown[]).map(cell => String(cell ?? '')));
-        this.applyParsedRows(rows);
-      };
-      reader.readAsArrayBuffer(file);
-    } else {
-      reader.onload = () => {
-        const buffer = reader.result as ArrayBuffer;
-        const content = this.csvParser.decodeText(buffer);
-        const { rows } = this.csvParser.getRawCsvLines(content, Infinity);
-        this.applyParsedRows(rows);
-      };
-      reader.readAsArrayBuffer(file);
+  private handleLoadedFile(fileName: string, content: unknown): void {
+    try {
+      if (!(content instanceof ArrayBuffer)) throw new FileUnreadableError(fileName);
+      this.applyParsedRows(this.parseRows(fileName, content));
+    } catch {
+      this.rejectUnreadableFile();
     }
+  }
+
+  private parseRows(fileName: string, buffer: ArrayBuffer): string[][] {
+    const nameLower = fileName.toLowerCase();
+    if (nameLower.endsWith('.xlsx') || nameLower.endsWith('.xls')) {
+      return readNamedExcelRows(fileName, buffer);
+    }
+    const content = this.csvParser.decodeText(buffer);
+    return this.csvParser.getRawCsvLines(content, Infinity).rows;
+  }
+
+  private rejectUnreadableFile(): void {
+    this.isAnalyzingFile.set(false);
+    this.loadedFileName.set('');
+    this.rawFileRows.set([]);
+    this.fileReadFailed.set(true);
   }
 
   private applyParsedRows(rows: string[][]): void {

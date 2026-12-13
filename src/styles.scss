@@ -52,8 +52,8 @@ body.sea-glass-pebbles {
     --glass-wash: var(--glass-wash-brand);
   }
 
-  .a-button,
-  ibid-button button,
+  .a-button:where(:not(.a-button--text)),
+  ibid-button button:where(:not(.a-button--text)),
   .a-icon-button,
   ibid-icon-button button {
     --glass-tint: var(--glass-tint-amber);

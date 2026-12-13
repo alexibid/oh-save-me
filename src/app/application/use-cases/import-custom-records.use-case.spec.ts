@@ -3,6 +3,7 @@ import { ImportCustomRecordsUseCase } from './import-custom-records.use-case';
 import { APP_STORE_TOKEN } from '@application/app-store';
 import { CsvParserService } from '@application/csv-parser.service';
 import { CustomRecord } from '@domain/models/custom-record';
+import { MOCK_SEPARATED_AMOUNT_ROWS, MOCK_SEPARATED_AMOUNT_VALUES } from '@/mocks/custom-records.mock';
 
 describe('ImportCustomRecordsUseCase', () => {
   let useCase: ImportCustomRecordsUseCase;
@@ -54,6 +55,19 @@ describe('ImportCustomRecordsUseCase', () => {
     });
 
     expect(result[0].measures['Amount']).toEqual({ value: 100, unit: 'EUR' });
+  });
+
+  it('reads thousands separators with comma decimals and plain dot decimals', async () => {
+    const result = await useCase.execute({
+      accountId: 'acc_x',
+      headers: ['Date', 'Amount'],
+      rows: MOCK_SEPARATED_AMOUNT_ROWS,
+      columnRoles: ['date', 'measure'],
+      measureUnits: {}
+    });
+
+    expect(result.map(record => record.measures['Amount'].value))
+      .toEqual(MOCK_SEPARATED_AMOUNT_VALUES);
   });
 
   it('skips non-numeric values for a measure column instead of throwing', async () => {

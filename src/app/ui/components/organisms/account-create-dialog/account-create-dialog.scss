@@ -26,23 +26,13 @@
     color: var(--color-text-muted);
   }
 
-  &__input,
+  &__input {
+    --ibid-input-padding: 12px 14px;
+    --ibid-input-radius: var(--radius-control);
+  }
+
   &__select {
     width: 100%;
-    padding: 12px 14px;
-    font-family: var(--font-sans);
-    font-size: var(--text-m);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-control);
-    background-color: var(--color-surface);
-    color: var(--color-text);
-    box-sizing: border-box;
-    @include transition-standard;
-
-    &:focus {
-      outline: none;
-      border-color: var(--color-ink);
-    }
   }
 
   &__preset-list {
@@ -70,29 +60,39 @@
   }
 
   &__preset-chip {
-    padding: 8px 14px;
-    font-family: var(--font-sans);
-    font-size: var(--text-m);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface);
-    color: var(--color-text-muted);
-    cursor: pointer;
-    @include transition-standard;
+    display: flex;
+
+    ::ng-deep .a-chip {
+      justify-content: center;
+      width: 100%;
+      padding: 8px 14px;
+      font-family: var(--font-sans);
+      font-size: var(--text-m);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-surface);
+      color: var(--color-text-muted);
+      cursor: pointer;
+      @include transition-standard;
+
+      &:hover:not(:disabled) {
+        border-color: var(--color-ink);
+        background-color: var(--color-surface);
+      }
+    }
 
     &--other {
       margin-top: 4px;
     }
 
-    &:hover {
-      border-color: var(--color-ink);
-    }
-
-    &--selected {
-      border-color: var(--color-ink);
-      background-color: var(--color-bg);
-      color: var(--color-text);
-      font-weight: var(--weight-semibold);
+    &--selected ::ng-deep .a-chip {
+      &,
+      &:hover:not(:disabled) {
+        border-color: var(--color-ink);
+        background-color: var(--color-bg);
+        color: var(--color-text);
+        font-weight: var(--weight-semibold);
+      }
     }
   }
 
@@ -113,5 +113,18 @@
     &:hover {
       border-color: var(--color-ink);
     }
+  }
+
+  &__action {
+    display: inline-flex;
+    height: 38px;
+    vertical-align: middle;
+  }
+
+  &__error {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-m);
+    color: var(--color-danger);
   }
 }

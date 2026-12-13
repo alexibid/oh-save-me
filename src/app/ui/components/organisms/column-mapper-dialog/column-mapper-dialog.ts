@@ -13,21 +13,25 @@ import { UnitSelectComponent } from '@ui/components/molecules/unit-select/unit-s
     <div class="o-column-mapper-dialog" style="padding: 0; background: transparent; border: none; box-shadow: none; display: flex; flex-direction: column; width: 100%;">
       <div class="o-column-mapper-dialog__content" style="padding: 0; display: flex; flex-direction: column; width: 100%;">
 
-        <div class="o-column-mapper__chips-container" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px;">
-          <span class="o-column-mapper__chips-title" style="font-size: var(--text-2xs); opacity: 0.8; font-weight: 500;">{{ t().colMapperMissingLabel }}</span>
-          @for (field of requiredFields; track field.role) {
-            @if (isMissing(field.role)) {
-              <span class="o-column-mapper__chip o-column-mapper__chip--pending" style="background: rgba(239, 83, 80, 0.15); color: #ef5350; border: 1px solid rgba(239, 83, 80, 0.3); padding: 2px 6px; border-radius: 4px; font-size: var(--text-2xs); font-weight: 500;">
-                {{ field.label }}
+        @if (requiredFields.length > 0) {
+          <div class="o-column-mapper__chips-container" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px;">
+            @if (hasPendingMappings) {
+              <span class="o-column-mapper__chips-title" style="font-size: var(--text-2xs); opacity: 0.8; font-weight: 500;">{{ t().colMapperMissingLabel }}</span>
+            }
+            @for (field of requiredFields; track field.role) {
+              @if (isMissing(field.role)) {
+                <span class="o-column-mapper__chip o-column-mapper__chip--pending" style="background: rgba(239, 83, 80, 0.15); color: #ef5350; border: 1px solid rgba(239, 83, 80, 0.3); padding: 2px 6px; border-radius: 4px; font-size: var(--text-2xs); font-weight: 500;">
+                  {{ field.label }}
+                </span>
+              }
+            }
+            @if (!hasPendingMappings) {
+              <span class="o-column-mapper__chip o-column-mapper__chip--ready" style="background: rgba(102, 187, 106, 0.15); color: #66bb6a; border: 1px solid rgba(102, 187, 106, 0.3); padding: 2px 6px; border-radius: 4px; font-size: var(--text-2xs); font-weight: 500;">
+                {{ t().colMapperCompleteLabel }}
               </span>
             }
-          }
-          @if (!hasPendingMappings) {
-            <span class="o-column-mapper__chip o-column-mapper__chip--ready" style="background: rgba(102, 187, 106, 0.15); color: #66bb6a; border: 1px solid rgba(102, 187, 106, 0.3); padding: 2px 6px; border-radius: 4px; font-size: var(--text-2xs); font-weight: 500;">
-              {{ t().colMapperCompleteLabel }}
-            </span>
-          }
-        </div>
+          </div>
+        }
 
         <div class="o-column-mapper__list-container" style="flex: 1; overflow-y: auto; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface);">
           <div class="o-column-mapper__list">

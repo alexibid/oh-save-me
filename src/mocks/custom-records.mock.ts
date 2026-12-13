@@ -19,3 +19,13 @@ export const MOCK_CUSTOM_RECORDS: readonly CustomRecord[] = [
     updatedAt: 1755000000000
   }
 ];
+
+export const MOCK_SEPARATED_AMOUNT_ROWS: readonly string[][] = [
+  ['2026-07-15', '-1.234,56'],
+  ['2026-07-16', '1.234.567,89'],
+  ['2026-07-17', '1 234,56'],
+  ['2026-07-18', '-1234.56'],
+  ['2026-07-19', '-45,30']
+];
+
+export const MOCK_SEPARATED_AMOUNT_VALUES: readonly number[] = [-1234.56, 1234567.89, 1234.56, -1234.56, -45.3];

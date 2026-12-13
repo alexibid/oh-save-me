@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { normalizeAmount } from '@ibid/utils';
 import { useStore } from '@application/app-store';
 import { CsvParserService } from '@application/csv-parser.service';
 import { CustomRecord, CustomRecordMeasure } from '@domain/models/custom-record';
@@ -65,13 +66,16 @@ export class ImportCustomRecordsUseCase {
       if (role === 'dimension') {
         dimensions[header] = raw;
       } else if (role === 'measure') {
-        const value = parseFloat(raw.replace(',', '.'));
-        if (!isNaN(value)) {
-          measures[header] = { value, unit: input.measureUnits[colIdx] ?? 'EUR' };
+        if (this.startsWithNumber(raw)) {
+          measures[header] = { value: normalizeAmount(raw), unit: input.measureUnits[colIdx] ?? 'EUR' };
         }
       }
     });
 
     return { dimensions, measures };
+  }
+
+  private startsWithNumber(raw: string): boolean {
+    return !Number.isNaN(parseFloat(raw.replace(/\s/g, '').replace(',', '.')));
   }
 }

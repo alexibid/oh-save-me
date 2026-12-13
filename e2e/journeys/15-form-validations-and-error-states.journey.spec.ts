@@ -38,7 +38,7 @@ test.describe('User Journey 15: Form Validations and Disabled Error States', () 
       await expect(confirmBtn).toBeDisabled();
       await flow.step(1, 'account-dialog-empty-name', 'confirm-button-disabled');
 
-      const nameInput = accountWizard.locator('input.o-account-create-dialog__input').first();
+      const nameInput = accountWizard.locator('.o-account-create-dialog__input input').first();
       await nameInput.fill('Conta Válida');
       await nameInput.evaluate(el => el.dispatchEvent(new Event('input', { bubbles: true })));
       await expect(confirmBtn).toBeEnabled();

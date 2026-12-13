@@ -45,7 +45,7 @@ test.describe('User Journey 09: Account Creation and Add Entry Bottom Sheet', ()
     });
 
     await test.step('Step 5: Fill account details and submit', async () => {
-      const nameInput = accountWizard.locator('input.o-account-create-dialog__input').first();
+      const nameInput = accountWizard.locator('.o-account-create-dialog__input input').first();
       await expect(nameInput).toBeVisible();
       await nameInput.fill('Conta ActivoBank');
       await nameInput.evaluate(el => el.dispatchEvent(new Event('input', { bubbles: true })));

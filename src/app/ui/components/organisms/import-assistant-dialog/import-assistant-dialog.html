@@ -31,7 +31,7 @@
           <div class="o-import-assistant__field-group">
             <label for="importFileInput" class="o-import-assistant__label">{{ 'importSelectFile' | translate }}</label>
             <div class="o-import-assistant__file-dropzone">
-              <input type="file" id="importFileInput" [attr.aria-label]="'importSelectFile' | translate" (change)="onFileSelected($event)" accept=".csv,.xlsx,.xls" class="o-import-assistant__file-input">
+              <ibid-file-input id="importFileInput" [ariaLabel]="'importSelectFile' | translate" (fileSelected)="onFileSelected($event)" accept=".csv,.xlsx,.xls" overlay></ibid-file-input>
               <label for="importFileInput" class="o-import-assistant__file-label">
                 <ibid-icon [name]="isAnalyzingFile() ? 'refresh' : 'folder-open'" class="o-import-assistant__upload-icon" [class.o-import-assistant__upload-icon--spinning]="isAnalyzingFile()"></ibid-icon>
                 @if (!loadedFileName()) {
@@ -45,13 +45,19 @@
                 }
               </label>
             </div>
+            @if (fileReadFailed()) {
+              <div role="alert" class="o-import-assistant__alert o-import-assistant__alert--error o-import-assistant__alert--compact">
+                <ibid-icon name="warning" class="o-import-assistant__alert-icon"></ibid-icon>
+                <div class="o-import-assistant__alert-text o-import-assistant__alert-text--compact">{{ 'importFileUnreadable' | translate }}</div>
+              </div>
+            }
           </div>
           <div class="o-import-assistant__field-group">
             <div class="o-import-assistant__label-wrapper">
               <span class="o-import-assistant__label">{{ 'importSelectAccount' | translate }}</span>
-              <button type="button" class="o-import-assistant__text-btn" (click)="showNewAccountForm.set(!showNewAccountForm())">
+              <ibid-button variant="text" class="o-import-assistant__text-btn" (clicked)="showNewAccountForm.set(!showNewAccountForm())">
                 {{ (showNewAccountForm() ? 'importCancelNewAccount' : 'importCreateNewAccount') | translate }}
-              </button>
+              </ibid-button>
             </div>
             @if (showNewAccountForm()) {
               <div class="o-import-assistant__new-account-box animate-slide-down">
@@ -62,11 +68,11 @@
                       {{ 'importAccountAmbiguousBody' | translate }}
                       <div class="o-import-assistant__candidate-choices">
                         @for (candidate of accountSuggestionCandidates(); track candidate) {
-                          <button type="button"
+                          <ibid-button variant="text"
                             class="o-import-assistant__text-btn o-import-assistant__candidate-choice"
-                            (click)="chooseAccountCandidate(candidate)">
+                            (clicked)="chooseAccountCandidate(candidate)">
                             {{ candidate.name }} ({{ accountTypeLabel(candidate.type) }})
-                          </button>
+                          </ibid-button>
                         }
                       </div>
                     </div>
@@ -84,14 +90,14 @@
                 }
                 @if (accountSuggestionCandidates().length === 0) {
                   <div class="o-import-assistant__inline-fields">
-                    <input type="text" [ngModel]="newAccountName" (ngModelChange)="onNewAccountNameChange($event)"
-                      [attr.aria-label]="'importAccountNamePlaceholder' | translate"
-                      [placeholder]="'importAccountNamePlaceholder' | translate" class="a-input o-import-assistant__input-text"
-                      [attr.data-assistant]="accountSuggestedByAssistant()">
+                    <ibid-text-input class="o-import-assistant__field-control o-import-assistant__field-control--inline" [ngModel]="newAccountName" (ngModelChange)="onNewAccountNameChange($event)"
+                      [ariaLabel]="'importAccountNamePlaceholder' | translate"
+                      [placeholder]="'importAccountNamePlaceholder' | translate"
+                      [attr.data-assistant]="accountSuggestedByAssistant()"></ibid-text-input>
                     <ibid-select class="o-import-assistant__select" [value]="newAccountType" [options]="accountTypeOptions()"
                     (valueChange)="onNewAccountTypeChange($event)" [attr.data-assistant]="accountSuggestedByAssistant()"></ibid-select>
-                    <button type="button" class="a-button a-button--primary" (click)="createNewAccount()"
-                    [attr.data-assistant]="accountSuggestedByAssistant()">{{ 'importAddAccount' | translate }}</button>
+                    <ibid-button class="o-import-assistant__add-account" variant="primary" (clicked)="createNewAccount()"
+                    [attr.data-assistant]="accountSuggestedByAssistant()">{{ 'importAddAccount' | translate }}</ibid-button>
                   </div>
                 }
               </div>
@@ -111,7 +117,7 @@
         <section class="o-import-assistant__step-content o-import-assistant__step-content--fill animate-fade-in">
           <div class="o-import-assistant__field-group o-import-assistant__field-group--tight">
             <label for="import-batch-name-label" class="o-import-assistant__label o-import-assistant__label--batch-name">{{ 'importBatchNameLabel' | translate }}</label>
-            <input id="import-batch-name-label" type="text" [ngModel]="batchFriendlyName()" (ngModelChange)="batchFriendlyName.set($event)" [attr.aria-label]="'importBatchNameLabel' | translate" class="a-input o-import-assistant__input-text o-import-assistant__input-text--full">
+            <ibid-text-input class="o-import-assistant__field-control" [id]="'import-batch-name-label'" [ngModel]="batchFriendlyName()" (ngModelChange)="batchFriendlyName.set($event)" [ariaLabel]="'importBatchNameLabel' | translate"></ibid-text-input>
           </div>
           <div class="o-import-assistant__metrics-cards o-import-assistant__metrics-cards--compact">
             <div class="o-import-assistant__metric-card o-import-assistant__metric-card--compact">
@@ -136,15 +142,16 @@
                   </div>
                 </div>
               }
-              <input type="text" inputmode="decimal" [ngModel]="statementBalanceInput()"
+              <ibid-text-input inputMode="decimal"
+                class="o-import-assistant__field-control o-import-assistant__field-control--full"
+                [ngModel]="statementBalanceInput()"
                 (ngModelChange)="onStatementBalanceChange($event)"
-                class="a-input o-import-assistant__input-text o-import-assistant__input-text--full"
-                [attr.aria-label]="'importStatementBalanceLabel' | translate"
+                [ariaLabel]="'importStatementBalanceLabel' | translate"
                 [attr.data-assistant]="statementBalanceSuggestedByAssistant()"
-                [placeholder]="'importStatementBalanceHint' | translate">
+                [placeholder]="'importStatementBalanceHint' | translate"></ibid-text-input>
             </div>
           }
-          @if (isStep2Invalid()) {
+          @if (missingRequiredColumns().length > 0) {
             <div class="o-import-assistant__alert o-import-assistant__alert--error o-import-assistant__alert--compact">
               <ibid-icon name="warning" class="o-import-assistant__alert-icon"></ibid-icon>
               <div class="o-import-assistant__alert-text o-import-assistant__alert-text--compact">
@@ -182,12 +189,12 @@
               <div class="o-import-assistant__alert-text o-import-assistant__alert-text--compact">
                 {{ 'importAutoDetectedBody' | translate }}
               </div>
-              <button type="button" class="o-import-assistant__text-btn" (click)="showMapperManually.set(true)">
+              <ibid-button variant="text" class="o-import-assistant__text-btn" (clicked)="showMapperManually.set(true)">
                 {{ 'importAdjustMappingBtn' | translate }}
-              </button>
+              </ibid-button>
             </div>
           }
-          @if (detectionNeedsReview()) {
+          @if (detectionNeedsReview() && missingRequiredColumns().length > 0) {
             <div class="o-import-assistant__alert o-import-assistant__alert--warning o-import-assistant__alert--compact">
               <ibid-icon name="info" class="o-import-assistant__alert-icon"></ibid-icon>
               <div class="o-import-assistant__alert-text o-import-assistant__alert-text--compact">
@@ -253,33 +260,33 @@
 
 
     <div sheet-footer class="o-import-assistant__footer">
-      <button type="button" class="a-button a-button--secondary" (click)="cancel()">{{ 'importCancelBtn' | translate }}</button>
+      <ibid-button class="o-import-assistant__action" variant="secondary" (clicked)="cancel()">{{ 'importCancelBtn' | translate }}</ibid-button>
       <div class="o-import-assistant__action-btns">
         @if (currentStep() > 1) {
-          <button type="button" class="a-button a-button--secondary" (click)="currentStep.set(currentStep() - 1)">{{ 'importBackBtn' | translate }}</button>
+          <ibid-button class="o-import-assistant__action" variant="secondary" (clicked)="currentStep.set(currentStep() - 1)">{{ 'importBackBtn' | translate }}</ibid-button>
         }
 
         @if (currentStep() === 1) {
-          <button type="button" class="a-button a-button--primary"
+          <ibid-button class="o-import-assistant__action" variant="primary"
             [disabled]="!loadedFileName() || !selectedAccountId()"
-            (click)="analyzeFile()">
+            (clicked)="analyzeFile()">
             {{ 'importContinueBtn' | translate }}
-          </button>
+          </ibid-button>
         }
 
         @if (currentStep() === 2) {
-          <button type="button" class="a-button a-button--primary"
+          <ibid-button class="o-import-assistant__action" variant="primary"
             [disabled]="isStep2Invalid()"
-            (click)="proceedToStep3()">
+            (clicked)="proceedToStep3()">
             {{ 'importNextBtn' | translate }}
-          </button>
+          </ibid-button>
         }
 
         @if (currentStep() === 3) {
-          <button type="button" class="a-button a-button--primary"
-            (click)="confirmAndProcess()">
+          <ibid-button class="o-import-assistant__action" variant="primary"
+            (clicked)="confirmAndProcess()">
             {{ 'importConfirmBtn' | translate }}
-          </button>
+          </ibid-button>
         }
       </div>
     </div>

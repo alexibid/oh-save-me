@@ -13,22 +13,24 @@
       @if (step() === 'details' && kind() === 'financial') {
         <div class="o-account-create-dialog__form-group">
           <label for="account-create-name-label" class="o-account-create-dialog__label">{{ 'accountCreateNameLabel' | translate }}</label>
-          <input id="account-create-name-label"
-            type="text"
-            class="a-input o-account-create-dialog__input"
+          <ibid-text-input class="o-account-create-dialog__input"
+            [id]="'account-create-name-label'"
             [(ngModel)]="accountName"
-            [attr.aria-label]="'accountCreateNameLabel' | translate"
+            [ariaLabel]="'accountCreateNameLabel' | translate"
             [placeholder]="'accountCreateNamePlaceholder' | translate"
-            />
+            ></ibid-text-input>
         </div>
         <div class="o-account-create-dialog__form-group">
           <label for="db-account-type-label" class="o-account-create-dialog__label">{{ 'dbAccountTypeLabel' | translate }}</label>
-          <select id="db-account-type-label" class="a-select o-account-create-dialog__select" [attr.aria-label]="'dbAccountTypeLabel' | translate" [ngModel]="accountType()" (change)="onAccountTypeChange($event)">
-            <option value="bank_account">{{ 'accountTypeBankAccount' | translate }}</option>
-            <option value="credit_card">{{ 'accountTypeCreditCard' | translate }}</option>
-            <option value="meal_card">{{ 'accountTypeMealCard' | translate }}</option>
-            <option value="investment">{{ 'accountTypeInvestment' | translate }}</option>
-          </select>
+          <ibid-select
+            class="o-account-create-dialog__select"
+            [id]="'db-account-type-label'"
+            [ariaLabel]="'dbAccountTypeLabel' | translate"
+            [value]="accountType()"
+            [options]="accountTypeOptions()"
+            size="full"
+            (valueChange)="accountType.set($event)"
+          ></ibid-select>
         </div>
         <div class="o-account-create-dialog__form-group">
           <span class="o-account-create-dialog__label">{{ 'accountCreateScopeQuestion' | translate }}</span>
@@ -41,43 +43,43 @@
         }
         <div class="o-account-create-dialog__form-group o-account-create-dialog__form-group--row">
           <label for="account-create-consolidated-balance-toggle" class="o-account-create-dialog__label">{{ 'accountCreateConsolidatedBalanceToggle' | translate }}</label>
-          <input id="account-create-consolidated-balance-toggle"
-            type="checkbox"
-            class="a-switch"
-            [attr.aria-label]="'accountCreateConsolidatedBalanceToggle' | translate"
-            [checked]="includeInConsolidatedBalance()"
-            (change)="onConsolidatedBalanceToggle($event)"
-            />
+          <ibid-checkbox
+            [id]="'account-create-consolidated-balance-toggle'"
+            [ariaLabel]="'accountCreateConsolidatedBalanceToggle' | translate"
+            [value]="includeInConsolidatedBalance()"
+            (valueChange)="includeInConsolidatedBalance.set($event)"
+          ></ibid-checkbox>
         </div>
       }
 
       @if (step() === 'details' && kind() === 'custom') {
         <div class="o-account-create-dialog__form-group">
           <label for="account-create-preset-question" class="o-account-create-dialog__label">{{ 'accountCreatePresetQuestion' | translate }}</label>
-          <input id="account-create-preset-question"
-            type="text"
-            class="a-input o-account-create-dialog__input"
+          <ibid-text-input class="o-account-create-dialog__input"
+            [id]="'account-create-preset-question'"
             [(ngModel)]="presetSearch"
-            [attr.aria-label]="'accountCreatePresetQuestion' | translate"
+            [ariaLabel]="'accountCreatePresetQuestion' | translate"
             [placeholder]="'accountCreatePresetSearchPlaceholder' | translate"
-            />
-          <button
-            type="button"
+            ></ibid-text-input>
+          <ibid-chip
             class="o-account-create-dialog__preset-chip o-account-create-dialog__preset-chip--other"
             [class.o-account-create-dialog__preset-chip--selected]="selectedPresetId() === undefined"
-            (click)="selectOtherPreset()"
-          >{{ 'accountCreatePresetOther' | translate }}</button>
+            [label]="'accountCreatePresetOther' | translate"
+            [selected]="selectedPresetId() === undefined"
+            (selectedChange)="selectOtherPreset()"
+          ></ibid-chip>
           <div class="o-account-create-dialog__preset-list">
-            @for (group of groupedPresets(); track group) {
+            @for (group of groupedPresets(); track group.category) {
               <div class="o-account-create-dialog__preset-category">{{ group.category }}</div>
               <div class="o-account-create-dialog__preset-grid">
-                @for (preset of group.presets; track preset) {
-                  <button
-                    type="button"
+                @for (preset of group.presets; track preset.id) {
+                  <ibid-chip
                     class="o-account-create-dialog__preset-chip"
                     [class.o-account-create-dialog__preset-chip--selected]="selectedPresetId() === preset.id"
-                    (click)="selectPreset(preset)"
-                  >{{ preset.label }}</button>
+                    [label]="preset.label"
+                    [selected]="selectedPresetId() === preset.id"
+                    (selectedChange)="selectPreset(preset)"
+                  ></ibid-chip>
                 }
               </div>
             }
@@ -85,20 +87,25 @@
         </div>
         <div class="o-account-create-dialog__form-group">
           <label for="account-create-purpose-label" class="o-account-create-dialog__label">{{ 'accountCreatePurposeLabel' | translate }}</label>
-          <input id="account-create-purpose-label"
-            type="text"
-            class="a-input o-account-create-dialog__input"
+          <ibid-text-input class="o-account-create-dialog__input"
+            [id]="'account-create-purpose-label'"
             [(ngModel)]="purposeText"
-            [attr.aria-label]="'accountCreatePurposeLabel' | translate"
+            [ariaLabel]="'accountCreatePurposeLabel' | translate"
             [placeholder]="'accountCreatePurposePlaceholder' | translate"
-            />
+            ></ibid-text-input>
         </div>
       }
 
       @if (step() === 'upload') {
         <div class="o-account-create-dialog__form-group">
-          <label class="o-account-create-dialog__upload-dropzone">
-            <input type="file" accept=".csv,.xlsx,.xls" [attr.aria-label]="'importDropzone' | translate" (change)="onFileSelected($event)" hidden />
+          <label for="account-create-file-input" class="o-account-create-dialog__upload-dropzone">
+            <ibid-file-input
+              id="account-create-file-input"
+              accept=".csv,.xlsx,.xls"
+              [ariaLabel]="'importDropzone' | translate"
+              (fileSelected)="onFileSelected($event)"
+              hidden
+            ></ibid-file-input>
             @if (!loadedFileName()) {
               <span>{{ 'importDropzone' | translate }}</span>
             }
@@ -109,6 +116,9 @@
               <span>{{ loadedFileName() }}</span>
             }
           </label>
+          @if (fileReadFailed()) {
+            <p role="alert" class="o-account-create-dialog__error">{{ 'importFileUnreadable' | translate }}</p>
+          }
         </div>
       }
 
@@ -126,22 +136,22 @@
 
     <div dialog-footer class="o-account-create-dialog__footer">
       @if (step() === 'kind') {
-        <button type="button" class="a-button a-button--secondary" (click)="onCancel()">{{ 'accountCreateCancelBtn' | translate }}</button>
-        <button type="button" class="a-button a-button--primary" (click)="goToDetails()">{{ 'accountCreateNextBtn' | translate }}</button>
+        <ibid-button class="o-account-create-dialog__action" variant="secondary" (clicked)="onCancel()">{{ 'accountCreateCancelBtn' | translate }}</ibid-button>
+        <ibid-button class="o-account-create-dialog__action" variant="primary" (clicked)="goToDetails()">{{ 'accountCreateNextBtn' | translate }}</ibid-button>
       }
       @if (step() === 'details') {
-        <button type="button" class="a-button a-button--secondary" (click)="goBackToKind()">{{ 'accountCreateBackBtn' | translate }}</button>
-        <button type="button" class="a-button a-button--primary" [disabled]="isConfirmDisabled()" (click)="proceedFromDetails()">
+        <ibid-button class="o-account-create-dialog__action" variant="secondary" (clicked)="goBackToKind()">{{ 'accountCreateBackBtn' | translate }}</ibid-button>
+        <ibid-button class="o-account-create-dialog__action" variant="primary" [disabled]="isConfirmDisabled()" (clicked)="proceedFromDetails()">
           {{ (kind() === 'custom' ? 'accountCreateNextBtn' : 'accountCreateConfirmBtn') | translate }}
-        </button>
+        </ibid-button>
       }
       @if (step() === 'upload') {
-        <button type="button" class="a-button a-button--secondary" (click)="goToDetails()">{{ 'accountCreateBackBtn' | translate }}</button>
-        <button type="button" class="a-button a-button--secondary" (click)="skipUpload()">{{ 'accountCreateSkipUploadBtn' | translate }}</button>
+        <ibid-button class="o-account-create-dialog__action" variant="secondary" (clicked)="goToDetails()">{{ 'accountCreateBackBtn' | translate }}</ibid-button>
+        <ibid-button class="o-account-create-dialog__action" variant="secondary" (clicked)="skipUpload()">{{ 'accountCreateSkipUploadBtn' | translate }}</ibid-button>
       }
       @if (step() === 'mapping') {
-        <button type="button" class="a-button a-button--secondary" (click)="goBackToUpload()">{{ 'accountCreateBackBtn' | translate }}</button>
-        <button type="button" class="a-button a-button--primary" [disabled]="isConfirmDisabled()" (click)="confirm()">{{ 'accountCreateConfirmBtn' | translate }}</button>
+        <ibid-button class="o-account-create-dialog__action" variant="secondary" (clicked)="goBackToUpload()">{{ 'accountCreateBackBtn' | translate }}</ibid-button>
+        <ibid-button class="o-account-create-dialog__action" variant="primary" [disabled]="isConfirmDisabled()" (clicked)="confirm()">{{ 'accountCreateConfirmBtn' | translate }}</ibid-button>
       }
     </div>
   </ibid-bottom-sheet-dialog>
