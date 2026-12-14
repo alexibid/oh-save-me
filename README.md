@@ -13,8 +13,6 @@ imports bank statements, and categorises them on the device.
 
 | Document                       | Holds                                                                 |
 | :----------------------------- | :-------------------------------------------------------------------- |
-| [MVP.md](./MVP.md)             | The shipped feature set                                               |
-| [PRD.md](./PRD.md)             | The product vision, requirements and roadmap                          |
 | [ASSISTANT.md](./ASSISTANT.md) | The questions the app answers, and which are implemented and approved |
 
 This app is a submodule of [ibid-workspace](https://github.com/alexibid/ibid-workspace) and is
