@@ -1,3 +1,10 @@
+## 0.1.20 (2026-12-14)
+
+### 🐛 Bug Fixes
+
+- **oh-save-me:** drop old product docs and run e2e on a free port (678deb7)
+- **oh-save-me:** fix excel import to prevent row loss and dialog hanging on unreadable files (899a2b2)
+
 ## 0.1.16 (2026-11-29)
 
 ### 🐛 Bug Fixes
