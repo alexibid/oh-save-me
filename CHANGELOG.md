@@ -1,3 +1,9 @@
+## 0.3.8 (2026-12-14)
+
+### 🐛 Bug Fixes
+
+- **oh-save-me:** use a free port for e2e and remove internal product notes (4ff0963)
+
 ## 0.1.20 (2026-12-14)
 
 ### 🐛 Bug Fixes
